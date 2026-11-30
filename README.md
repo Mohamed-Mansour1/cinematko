@@ -1,0 +1,433 @@
+# CineLink Egypt
+
+### Every Cinema. Every Movie. One Platform.
+# Cinematko
+### All Egyptian Cinemas. One Platform.
+
+## 1. Team
+
+| Name             | Student ID | GitHub Username |
+
+| Eyad Wael        | 22002466 | EyadWael-H        |
+| Belal El Dafrawy | 22002557 | belaleldafrawy    |
+| Mohamed Mahmoud  | 22002510 | Mohamed-Mansour1 |
+| Abdelhamid Rami  | 22002448 | abdelhamid-abbas  |
+
+## 2. The idea
+
+Cinematko is a centralized cinema discovery and ticket booking platform designed for moviegoers in Egypt. Currently, customers have to visit different cinema websites individually to check available movies, showtimes, ticket prices and seat availability. Cinematko aims to simplify this experience by bringing cinema information from different cinema providers into one platform. Users can search for movies, compare cinemas and screening times, select available seats and book their tickets through one website. The platform will also provide cinema administrators with tools to manage movies, cinemas and showtimes. For the course project, the application will demonstrate these functionalities using its own database and sample cinema information, with the possibility of integrating external cinema booking systems in the future.
+
+## 3.1 The full product
+
+Cinematko aims to become a centralized cinema discovery and ticket booking platform covering cinemas across Egypt.
+
+The complete product will offer the following features:
+
+**1. Movie Discovery and Search**
+- Browse movies currently showing in Egyptian cinemas.
+- Search for movies by title.
+- View movie details, including descriptions, genres, duration, language and age ratings.
+- Discover upcoming movie releases.
+
+**2. Cinema Directory**
+- Browse participating cinemas across Egypt.
+- View cinema names, branches, locations and available facilities.
+- Find cinemas showing a particular movie.
+
+**3. Showtime and Price Comparison**
+- Compare showtimes for the same movie across different cinemas.
+- View screening dates and times.
+- Compare ticket prices between participating cinemas.
+- Filter results by location, date and cinema.
+
+**4. Seat Selection and Ticket Booking**
+- View the seating layout for a selected screening.
+- Check seat availability.
+- Select preferred seats.
+- Confirm a reservation.
+- Receive a booking confirmation with booking details.
+
+**5. User Accounts and Booking Management**
+- Register and log in.
+- Manage personal account information.
+- View previous and upcoming bookings.
+- Cancel eligible reservations.
+- View booking statuses.
+
+**6. Cinema Administration**
+- Provide authorized administrators with a management dashboard.
+- Add, edit and delete movie information.
+- Manage cinema information.
+- Create, update and remove showtimes.
+- Manage seating information and availability.
+
+**7. Future Integrations**
+- Integrate with external cinema booking systems where APIs or official integration agreements are available.
+- Synchronize movie schedules and seat availability.
+- Support online payment processing through suitable payment providers.
+- Expand coverage to additional cinemas throughout Egypt.
+
+The complete product represents the long-term vision. The university project will focus on demonstrating the main customer booking journey and cinema administration functionality using sample data stored in MongoDB rather than claiming live integration with external cinema systems.
+
+## 3.2 Use cases
+
+### Use case 1: User Registration and Login
+
+**Actor:** Customer
+
+**Description:**
+
+A new user can create an account by entering their name, email and password. Existing users can log in using their registered email and password.
+
+**User interaction:**
+1. The user opens the registration or login page.
+2. The user enters the required information.
+3. The React application sends the information to the authentication API.
+4. The backend validates the information.
+5. The password is hashed using bcrypt before being stored.
+6. When login is successful, the backend generates a JWT.
+7. The website displays the authentication result and allows the user to access protected features.
+
+**Database changes:**
+- Create a new User document during registration.
+- Store the user's name, email, hashed password and role.
+- Retrieve the user information during login.
+
+**API routes:**
+- POST /api/auth/register
+- POST /api/auth/login
+
+**MongoDB model:** User
+
+---
+
+### Use case 2: Movie Ticket Booking and Seat Selection
+
+**Actor:** Registered Customer
+
+**Description:**
+
+A registered customer can select a movie, choose a cinema and showtime, select available seats and create a booking.
+
+**User interaction:**
+1. The user browses or searches for a movie.
+2. The user selects a cinema and screening time.
+3. The website displays the available seating layout.
+4. The user selects one or more available seats.
+5. The user confirms the reservation.
+6. The backend checks that the selected seats are still available.
+7. The system creates a booking and updates the seat availability.
+8. The website displays the booking confirmation and booking details.
+
+**Database changes:**
+- Create a new Booking document containing the user, showtime, selected seats, total price and booking status.
+- Update the selected seats in the Showtime document to mark them as reserved.
+
+**API routes:**
+- GET /api/movies
+- GET /api/cinemas
+- GET /api/showtimes/:id
+- POST /api/bookings
+
+**MongoDB models:** Movie, Cinema, Showtime, Booking and User.
+
+---
+
+### Use case 3: Manage and Cancel Bookings
+
+**Actor:** Registered Customer
+
+**Description:**
+
+A registered customer can view their existing bookings and cancel eligible reservations.
+
+**User interaction:**
+1. The user logs into their account.
+2. The user opens the My Bookings page.
+3. The website displays their bookings and their current statuses.
+4. The user selects a booking eligible for cancellation.
+5. The user confirms the cancellation.
+6. The backend verifies that the booking belongs to the logged-in user and is eligible for cancellation.
+7. The booking status changes to cancelled.
+8. The reserved seats become available again.
+9. The website displays the updated booking status.
+
+**Database changes:**
+- Retrieve bookings belonging to the authenticated user.
+- Update the selected Booking document by changing its status to cancelled.
+- Update the related Showtime document to release the cancelled seats.
+
+**API routes:**
+- GET /api/bookings/my
+- PATCH /api/bookings/:id/cancel
+
+**MongoDB models:** Booking and Showtime.
+
+---
+
+### Use case 4: Cinema Administration and Showtime Management
+
+**Actor:** Authorized Administrator
+
+**Description:**
+
+An authorized administrator can manage movie information and cinema screening schedules through an administration dashboard.
+
+**User interaction:**
+1. The administrator logs into an authorized account.
+2. The administrator opens the management dashboard.
+3. The administrator can add new movies and update existing movie information.
+4. The administrator can delete movies when they are no longer required and have no associated active screenings.
+5. The administrator can create new showtimes for specific movies and cinemas.
+6. The administrator can update or remove existing showtimes when appropriate.
+7. The website displays the updated movie and screening information.
+
+**Database changes:**
+- Create, read, update and delete Movie documents.
+- Create, read, update and delete Showtime documents.
+- Store relationships between movies, cinemas and showtimes.
+
+**API routes:**
+- GET /api/admin/movies
+- POST /api/admin/movies
+- PUT /api/admin/movies/:id
+- DELETE /api/admin/movies/:id
+- GET /api/admin/showtimes
+- POST /api/admin/showtimes
+- PUT /api/admin/showtimes/:id
+- DELETE /api/admin/showtimes/:id
+
+All administration routes require authentication and administrator authorization.
+
+**MongoDB models:** Movie, Showtime and Cinema.
+
+## 4. Who owns what
+
+| Team Member | Student ID | Assigned Use Case |
+
+| Eyad Wael        | 22002466 | User Registration and Login |
+|Belal ElDafrawy|22002557|Movie Ticket Booking and Seat Selection |
+| Mohamed Mahmoud | 22002510 | Manage and Cancel Bookings |
+| Abdelhamid Rami | 22002448 | Cinema Administration and Showtime Management |
+
+## 5. Data model
+
+The application will use MongoDB with Mongoose to manage five main models: User, Cinema, Movie, Showtime and Booking.
+
+The models will be connected through references to maintain relationships between users, cinemas, movies, screenings and reservations.
+
+### 5.1 User Model
+
+The User model stores customer and administrator account information.
+
+```javascript
+const mongoose = require("mongoose");
+
+const userSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  email: {
+    type: String,
+    required: true,
+    unique: true,
+    lowercase: true,
+    trim: true
+  },
+  password: {
+    type: String,
+    required: true
+  },
+  role: {
+    type: String,
+    enum: ["customer", "admin"],
+    default: "customer"
+  }
+}, {
+  timestamps: true
+});
+
+module.exports = mongoose.model("User", userSchema);
+```
+
+### 5.2 Cinema Model
+
+The Cinema model stores information about participating cinema branches.
+
+```javascript
+const mongoose = require("mongoose");
+
+const cinemaSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true
+  },
+  city: {
+    type: String,
+    required: true
+  },
+  address: {
+    type: String,
+    required: true
+  },
+  facilities: [{
+    type: String
+  }]
+}, {
+  timestamps: true
+});
+
+module.exports = mongoose.model("Cinema", cinemaSchema);
+```
+
+### 5.3 Movie Model
+
+The Movie model stores movie information displayed on the platform.
+
+```javascript
+const mongoose = require("mongoose");
+
+const movieSchema = new mongoose.Schema({
+  title: {
+    type: String,
+    required: true
+  },
+  description: {
+    type: String,
+    required: true
+  },
+  genre: [{
+    type: String
+  }],
+  duration: {
+    type: Number,
+    required: true
+  },
+  language: {
+    type: String,
+    required: true
+  },
+  ageRating: {
+    type: String
+  },
+  releaseDate: {
+    type: Date
+  },
+  posterUrl: {
+    type: String
+  }
+}, {
+  timestamps: true
+});
+
+module.exports = mongoose.model("Movie", movieSchema);
+```
+
+### 5.4 Showtime Model
+
+The Showtime model connects movies with cinema branches and stores screening schedules, ticket prices and seat availability.
+
+```javascript
+const mongoose = require("mongoose");
+
+const seatSchema = new mongoose.Schema({
+  seatNumber: {
+    type: String,
+    required: true
+  },
+  status: {
+    type: String,
+    enum: ["available", "reserved"],
+    default: "available"
+  }
+}, {
+  _id: false
+});
+
+const showtimeSchema = new mongoose.Schema({
+  movie: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Movie",
+    required: true
+  },
+  cinema: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Cinema",
+    required: true
+  },
+  date: {
+    type: Date,
+    required: true
+  },
+  startTime: {
+    type: String,
+    required: true
+  },
+  ticketPrice: {
+    type: Number,
+    required: true,
+    min: 0
+  },
+  seats: [seatSchema]
+}, {
+  timestamps: true
+});
+
+module.exports = mongoose.model("Showtime", showtimeSchema);
+```
+
+### 5.5 Booking Model
+
+The Booking model stores customer reservations and their selected seats.
+
+```javascript
+const mongoose = require("mongoose");
+
+const bookingSchema = new mongoose.Schema({
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
+  },
+  showtime: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Showtime",
+    required: true
+  },
+  seats: [{
+    type: String,
+    required: true
+  }],
+  totalPrice: {
+    type: Number,
+    required: true,
+    min: 0
+  },
+  status: {
+    type: String,
+    enum: ["confirmed", "cancelled"],
+    default: "confirmed"
+  }
+}, {
+  timestamps: true
+});
+
+module.exports = mongoose.model("Booking", bookingSchema);
+```
+
+### Data relationships and CRUD operations
+
+- A User can have multiple Bookings.
+- A Cinema can have multiple Showtimes.
+- A Movie can appear in multiple Showtimes.
+- A Showtime belongs to one Cinema and one Movie.
+- A Booking belongs to one User and one Showtime.
+- A Booking can contain multiple selected seats.
+
+The application will support Create, Read, Update and Delete operations on the Movie and Showtime models through the administration functionality.
+
+The User, Cinema and Booking models will also support the database operations required by their respective use cases.
+
+Seat availability will be updated when bookings are created or cancelled. The backend will verify seat availability before confirming a booking to prevent reserving seats that are already occupied.
