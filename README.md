@@ -445,6 +445,8 @@ const bookingSchema = new mongoose.Schema({
 module.exports = mongoose.model("Booking", bookingSchema);
 ```
 ### 5.6 Review Model
+
+```javascript
 const mongoose = require("mongoose");
 
 const reviewSchema = new mongoose.Schema({
@@ -467,14 +469,17 @@ const reviewSchema = new mongoose.Schema({
   comment: {
     type: String,
     required: true,
-    trim: true
+    trim: true,
+    maxlength: 1000
   }
 }, {
   timestamps: true
 });
 
-module.exports = mongoose.model("Review", reviewSchema);
+reviewSchema.index({ user: 1, movie: 1 }, { unique: true });
 
+module.exports = mongoose.model("Review", reviewSchema);
+```
 ### Data relationships and CRUD operations
 
 - A User can have multiple Bookings.
