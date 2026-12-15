@@ -1,8 +1,7 @@
-# CineLink Egypt
+# Cinematko
 
 ### Every Cinema. Every Movie. One Platform.
-# Cinematko
-### All Egyptian Cinemas. One Platform.
+
 
 ## 1. Team
 
@@ -12,7 +11,7 @@
 | Belal El Dafrawy | 22002557 | belaleldafrawy    |
 | Mohamed Mahmoud  | 22002510 | Mohamed-Mansour1 |
 | Abdelhamid Rami  | 22002448 | abdelhamid-abbas  |
-| Mostafa Elsamra  | 22002514 | mostafaelsamra |
+| Mostafa Elsamra  | 22002514 | mostafaelsamra  |
 
 ## 2. The idea
 
@@ -202,6 +201,33 @@ All administration routes require authentication and administrator authorization
 
 **MongoDB models:** Movie, Showtime and Cinema.
 
+### Use case 5: Movie Ratings and Reviews
+Actor: Registered Customer
+
+Description:
+
+Users can rate movies and write reviews based on their cinema experience.
+
+User interaction:
+1. The user logs into their account.
+2. The user opens a movie's details page.
+3. The user submits a rating from 1 to 5 stars.
+4. The user writes a review.
+5. The website displays the submitted review.
+6. The user can edit or delete their own review.
+Database changes:
+- Create a Review document containing the user, movie, rating and review text.
+- Update the Review document when the user edits their review.
+- Delete the Review document when the user removes their review.
+API routes:
+POST   /api/reviews
+GET    /api/reviews/movie/:movieId
+PUT    /api/reviews/:id
+DELETE /api/reviews/:id
+
+
+MongoDB models: User, Movie and Review.
+
 ## 4. Who owns what
 
 | Team Member | Student ID | Assigned Use Case |
@@ -210,6 +236,7 @@ All administration routes require authentication and administrator authorization
 |Belal ElDafrawy|22002557|Movie Ticket Booking and Seat Selection |
 | Mohamed Mahmoud | 22002510 | Manage and Cancel Bookings |
 | Abdelhamid Rami | 22002448 | Cinema Administration and Showtime Management |
+|Mostafa Elsamra | 22002514 | Movie Ratings and Reviews |
 
 ## 5. Data model
 
@@ -417,6 +444,36 @@ const bookingSchema = new mongoose.Schema({
 
 module.exports = mongoose.model("Booking", bookingSchema);
 ```
+### 5.6 Review Model
+const mongoose = require("mongoose");
+
+const reviewSchema = new mongoose.Schema({
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
+  },
+  movie: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Movie",
+    required: true
+  },
+  rating: {
+    type: Number,
+    required: true,
+    min: 1,
+    max: 5
+  },
+  comment: {
+    type: String,
+    required: true,
+    trim: true
+  }
+}, {
+  timestamps: true
+});
+
+module.exports = mongoose.model("Review", reviewSchema);
 
 ### Data relationships and CRUD operations
 
