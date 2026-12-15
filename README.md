@@ -1,4 +1,4 @@
-# Cinematko
+﻿# Cinematko
 
 ### Every Cinema. Every Movie. One Platform.
 
@@ -476,7 +476,7 @@ const reviewSchema = new mongoose.Schema({
   timestamps: true
 });
 
-reviewSchema.index({ user: 1, movie: 1 }, { unique: true });
+reviewSchema.index({ movie: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Review", reviewSchema);
 ```
@@ -494,3 +494,89 @@ The application will support Create, Read, Update and Delete operations on the M
 The User, Cinema and Booking models will also support the database operations required by their respective use cases.
 
 Seat availability will be updated when bookings are created or cancelled. The backend will verify seat availability before confirming a booking to prevent reserving seats that are already occupied.
+## 6. Run it locally
+
+### Prerequisites
+
+- Node.js 22 LTS (22.12 or newer) and npm.
+- MongoDB Atlas cluster, a database user with read/write permissions and an allowed IP address.
+- Git / VS Code.
+
+### Back end
+
+In a terminal opened at the repository root:
+
+```powershell
+cd backend
+npm install
+Copy-Item .env.example .env
+```
+
+Open backend/.env in VS Code. Fill both variables with your own private values:
+
+| Variable | Purpose |
+| --- | --- |
+| MONGODB_URI | Atlas connection string, including the database name cinematko (do not expose credentials) |
+| JWT_SECRET | A long random secret used to sign login tokens |
+
+Generate a random secret using `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+On macOS/Linux use `cp .env.example .env` instead of Copy-Item.
+
+```powershell
+npm start
+```
+
+The API runs on http://localhost:3000. Visit http://localhost:3000/api/health; the exact response is `{"status":"ok"}`.
+
+### Front end
+
+Open a second terminal at the repository root:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open the Local URL printed by Vite (normally http://localhost:5173).
+The frontend proxies API requests to port 3000 automatically.
+
+### Add demonstration data (optional)
+
+In another terminal inside backend/, run:
+
+```powershell
+npm run seed
+```
+
+This inserts fictional movies, cinemas and future screenings in MongoDB. The app does not load sample movies from static React files. The API also works with a completely empty database.
+
+### Create an administrator
+
+Register an account from the website first. In a backend/ terminal, run:
+
+```powershell
+npm run admin -- your-email@example.com
+```
+
+Replace the example email with the registered account. Log out and back in. The Admin page will appear. Use a separate customer account for the ordinary booking/review demo.
+
+### Test
+
+```powershell
+cd backend
+npm test
+```
+
+To run the optional database integration test, set TEST_MONGODB_URI to a separate MongoDB replica-set or Atlas cluster connection string. The test creates and removes only its uniquely named temporary database.
+
+```powershell
+$env:TEST_MONGODB_URI="your-test-connection-string"
+npm run test:integration
+```
+
+In frontend/, run `npm run build` to validate the production build.
+
+See docs/STEP-BY-STEP.md for the learning guide and docs/DEMO-CHECKLIST.md for each use case.
+
+
