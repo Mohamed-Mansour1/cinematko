@@ -598,3 +598,9 @@ See docs/STEP-BY-STEP.md for the learning guide and docs/DEMO-CHECKLIST.md for e
 - Admins can add optional movie cast/trailer and cinema image URLs through the existing admin forms.
 
 All seed films, cast credits, photographs and animated poster previews are fictional/illustrative project assets; real trailers can be linked by an administrator. No real cinema integration or payment processing is claimed. See [docs/CINEMATKO-UPGRADE.md](docs/CINEMATKO-UPGRADE.md).
+## Live Website
+
+- Frontend: https://cinematko-frontend.vercel.app
+- Backend: https://cinematko-backend.vercel.app
+
+Both services are deployed on Vercel, with MongoDB Atlas as the database.
