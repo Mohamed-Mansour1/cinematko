@@ -4,13 +4,13 @@ import Status from "../components/Status";
 import { dateLabel, money } from "../format";
 
 const initial = {
-  movies: { title: "", description: "", genre: "", duration: "", language: "", ageRating: "", releaseDate: "", posterUrl: "" },
-  cinemas: { name: "", city: "", address: "", facilities: "" },
+  movies: { title: "", description: "", genre: "", duration: "", language: "", ageRating: "", releaseDate: "", posterUrl: "", cast: "", trailerUrl: "" },
+  cinemas: { name: "", city: "", address: "", facilities: "", imageUrl: "" },
   showtimes: { movie: "", cinema: "", date: "", startTime: "", ticketPrice: "", rows: "6", columns: "8" }
 };
 const labels = {
-  title: "Movie title", description: "Description", genre: "Genres (comma separated)", duration: "Duration (minutes)", language: "Language", ageRating: "Age rating", releaseDate: "Release date", posterUrl: "Poster image URL",
-  name: "Cinema name", city: "City", address: "Address", facilities: "Facilities (comma separated)",
+  title: "Movie title", description: "Description", genre: "Genres (comma separated)", duration: "Duration (minutes)", language: "Language", ageRating: "Age rating", releaseDate: "Release date", posterUrl: "Poster image URL", cast: "Cast (comma separated)", trailerUrl: "Trailer video or page URL",
+  name: "Cinema name", city: "City", address: "Address", facilities: "Facilities (comma separated)", imageUrl: "Cinema photo URL",
   movie: "Movie", cinema: "Cinema", date: "Screening date", startTime: "Start time (Cairo)", ticketPrice: "Ticket price (EGP)", rows: "Seat rows (1–15)", columns: "Seats per row (1–20)"
 };
 const singular = { movies: "movie", cinemas: "cinema", showtimes: "showtime" };
@@ -38,8 +38,8 @@ export default function Admin() {
   }
   function edit(item) {
     setEditing(item._id); setMessage(""); setError("");
-    if (tab === "movies") setForm({ title: item.title, description: item.description, genre: item.genre.join(", "), duration: item.duration, language: item.language, ageRating: item.ageRating || "", releaseDate: item.releaseDate?.slice(0, 10) || "", posterUrl: item.posterUrl || "" });
-    if (tab === "cinemas") setForm({ name: item.name, city: item.city, address: item.address, facilities: item.facilities.join(", ") });
+    if (tab === "movies") setForm({ title: item.title, description: item.description, genre: item.genre.join(", "), duration: item.duration, language: item.language, ageRating: item.ageRating || "", releaseDate: item.releaseDate?.slice(0, 10) || "", posterUrl: item.posterUrl || "", cast: (item.cast || []).join(", "), trailerUrl: item.trailerUrl || "" });
+    if (tab === "cinemas") setForm({ name: item.name, city: item.city, address: item.address, facilities: item.facilities.join(", "), imageUrl: item.imageUrl || "" });
     if (tab === "showtimes") {
       const rows = new Set(item.seats.map(s => s.seatNumber.replace(/\d+$/, ""))).size;
       setForm({ movie: item.movie._id, cinema: item.cinema._id, date: item.date.slice(0, 10), startTime: item.startTime, ticketPrice: item.ticketPrice, rows, columns: item.seats.length / rows });
@@ -48,7 +48,7 @@ export default function Admin() {
   async function save(event) {
     event.preventDefault(); setBusy(true); setError(""); setMessage("");
     const body = { ...form };
-    if (tab === "movies") { body.genre = split(body.genre); body.duration = Number(body.duration); }
+    if (tab === "movies") { body.genre = split(body.genre); body.cast = split(body.cast); body.duration = Number(body.duration); }
     if (tab === "cinemas") body.facilities = split(body.facilities);
     if (tab === "showtimes") { body.ticketPrice = Number(body.ticketPrice); body.rows = Number(body.rows); body.columns = Number(body.columns); }
     try {
@@ -69,14 +69,14 @@ export default function Admin() {
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
-  const optional = ["genre", "ageRating", "releaseDate", "posterUrl", "facilities"];
+  const optional = ["genre", "ageRating", "releaseDate", "posterUrl", "cast", "trailerUrl", "facilities", "imageUrl"];
   function field(key) {
     const change = e => setForm({ ...form, [key]: e.target.value });
     const common = { name: key, value: form[key], onChange: change, required: !optional.includes(key) };
     if (key === "description") return <textarea {...common} rows={3} />;
     if (key === "movie" || key === "cinema") return <select {...common}><option value="">Select {key}</option>{data[key === "movie" ? "movies" : "cinemas"].map(item => <option value={item._id} key={item._id}>{item.title || item.name}</option>)}</select>;
     const numeric = ["duration", "ticketPrice", "rows", "columns"].includes(key);
-    const type = numeric ? "number" : ["date", "releaseDate"].includes(key) ? "date" : key === "startTime" ? "time" : key === "posterUrl" ? "url" : "text";
+    const type = numeric ? "number" : ["date", "releaseDate"].includes(key) ? "date" : key === "startTime" ? "time" : ["posterUrl", "trailerUrl", "imageUrl"].includes(key) ? "url" : "text";
     return <input {...common} type={type} {...(numeric ? { min: key === "ticketPrice" ? 0 : 1, step: key === "ticketPrice" ? "0.01" : "1", max: key === "rows" ? 15 : key === "columns" ? 20 : undefined } : {})} />;
   }
 

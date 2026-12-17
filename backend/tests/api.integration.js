@@ -45,10 +45,13 @@ test("all five Cinematko use cases against MongoDB", { skip: !process.env.TEST_M
     await User.findByIdAndUpdate(admin.user._id, { role: "admin" });
 
     // UC4: Admin CRUD with role checks.
-    const movieData = { title: "Test film", description: "Test description", genre: ["Drama"], language: "Arabic", duration: 100 };
+    const movieData = { title: "Test film", description: "Test description", genre: ["Drama"], language: "Arabic", duration: 100, cast: ["Demo Actor"], trailerUrl: "https://example.test/trailer" };
     await request("POST", "/admin/movies", 401, movieData);
     await request("POST", "/admin/movies", 403, movieData, token);
     const movie = await request("POST", "/admin/movies", 201, movieData, admin.token);
+    assert.deepEqual(movie.cast, ["Demo Actor"]);
+    assert.equal(movie.trailerUrl, "https://example.test/trailer");
+    await request("POST", "/admin/movies", 400, { ...movieData, trailerUrl: "javascript:alert(1)" }, admin.token);
     await request("PUT", "/admin/movies/" + movie._id, 200, { ...movieData, title: "Updated film" }, admin.token);
     const disposableMovie = await request("POST", "/admin/movies", 201, { ...movieData, title: "Disposable" }, admin.token);
     await request("DELETE", "/admin/movies/" + disposableMovie._id, 200, null, admin.token);
@@ -98,6 +101,11 @@ test("all five Cinematko use cases against MongoDB", { skip: !process.env.TEST_M
     const otherReview = await request("POST", "/reviews", 201, { ...reviewData, rating: 3 }, token);
     let reviews = await request("GET", "/reviews/movie/" + movie._id, 200);
     assert.equal(reviews.count, 2); assert.equal(reviews.average, 4);
+    const ratedMovie = await request("GET", "/movies/" + movie._id, 200);
+    assert.equal(ratedMovie.averageRating, 4); assert.equal(ratedMovie.reviewCount, 2);
+    const catalog = await request("GET", "/movies", 200);
+    assert.equal(catalog[0].averageRating, 4); assert.equal(catalog[0].reviewCount, 2);
+    assert.equal((await request("GET", "/showtimes?cinema=" + cinema._id, 200)).length, 1);
     await request("PUT", "/reviews/" + review._id, 404, { rating: 1, comment: "Unauthorized" }, second.token);
     await request("DELETE", "/reviews/" + review._id, 404, null, second.token);
     await request("PUT", "/reviews/" + review._id, 200, { rating: 4, comment: "Updated" }, token);

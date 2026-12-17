@@ -7,14 +7,25 @@ const Review = require("../models/Review");
 const { fail } = require("../middleware/errors");
 const { makeSeats, isUpcoming } = require("../utils/showtime");
 
+function optionalWebUrl(value, label) {
+  if (value === undefined || value === null || value === "") return value;
+  if (typeof value !== "string") fail(400, label + " must be a URL.");
+  try {
+    const parsed = new URL(value);
+    if (!["http:", "https:"].includes(parsed.protocol) || !parsed.hostname || parsed.username || parsed.password) throw new Error();
+    return parsed.href;
+  } catch {
+    fail(400, label + " must be a valid http:// or https:// URL.");
+  }
+}
 function movieFields(body) {
-  const { title, description, genre, duration, language, ageRating, releaseDate, posterUrl } = body;
-  if (posterUrl && !/^https?:\/\//i.test(posterUrl)) fail(400, "Poster URL must start with http:// or https://.");
-  return { title, description, genre, duration, language, ageRating, releaseDate: releaseDate || null, posterUrl };
+  const { title, description, genre, duration, language, ageRating, releaseDate, posterUrl, cast, trailerUrl } = body;
+  return { title, description, genre, duration, language, ageRating, releaseDate: releaseDate || null,
+    posterUrl: optionalWebUrl(posterUrl, "Poster URL"), cast, trailerUrl: optionalWebUrl(trailerUrl, "Trailer URL") };
 }
 function cinemaFields(body) {
-  const { name, city, address, facilities } = body;
-  return { name, city, address, facilities };
+  const { name, city, address, facilities, imageUrl } = body;
+  return { name, city, address, facilities, imageUrl: optionalWebUrl(imageUrl, "Cinema image URL") };
 }
 
 async function listMovies(req, res) {

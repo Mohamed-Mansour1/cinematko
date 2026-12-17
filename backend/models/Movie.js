@@ -8,7 +8,9 @@ const movieSchema = new mongoose.Schema({
   language: { type: String, required: true, trim: true },
   ageRating: { type: String, trim: true },
   releaseDate: { type: Date },
-  posterUrl: { type: String, trim: true }
+  posterUrl: { type: String, trim: true },
+  cast: [{ type: String, trim: true }],
+  trailerUrl: { type: String, trim: true }
 }, { timestamps: true });
 
 module.exports = mongoose.model("Movie", movieSchema);

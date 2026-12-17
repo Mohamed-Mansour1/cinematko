@@ -302,7 +302,10 @@ const cinemaSchema = new mongoose.Schema({
   },
   facilities: [{
     type: String
-  }]
+  }],
+  imageUrl: {
+    type: String
+  }
 }, {
   timestamps: true
 });
@@ -344,6 +347,12 @@ const movieSchema = new mongoose.Schema({
     type: Date
   },
   posterUrl: {
+    type: String
+  },
+  cast: [{
+    type: String
+  }],
+  trailerUrl: {
     type: String
   }
 }, {
@@ -509,7 +518,7 @@ In a terminal opened at the repository root:
 ```powershell
 cd backend
 npm install
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
 Open backend/.env in VS Code. Fill both variables with your own private values:
@@ -549,7 +558,7 @@ In another terminal inside backend/, run:
 npm run seed
 ```
 
-This inserts fictional movies, cinemas and future screenings in MongoDB. The app does not load sample movies from static React files. The API also works with a completely empty database.
+This inserts eight fictional movies, two illustrative demo cinemas and future screenings for the next seven calendar days in MongoDB. Rerun the command if old screenings have expired. Existing bookings, reviews, users, ticket prices and seat reservations are not reset. The app fetches the catalog from the API; local artwork and animated poster teasers are presentation assets only. The API also works with a completely empty database.
 
 ### Create an administrator
 
@@ -579,4 +588,13 @@ In frontend/, run `npm run build` to validate the production build.
 
 See docs/STEP-BY-STEP.md for the learning guide and docs/DEMO-CHECKLIST.md for each use case.
 
+## 7. Cinema experience improvements
 
+- Responsive poster catalog, movie search, genre and audience-rating sorting.
+- Movie details include optional cast, trailer URL, actual review averages and date-filtered showtimes.
+- Cinema cards have optional image URLs and links to the venue’s upcoming screenings.
+- Seat map displays the actual database layout and price, with selected/reserved seats and an aisle.
+- Ratings and reviews show the score distribution, review sorting and owner-only edit/delete controls. Multiple reviews per user/movie remain allowed.
+- Admins can add optional movie cast/trailer and cinema image URLs through the existing admin forms.
+
+All seed films, cast credits, photographs and animated poster previews are fictional/illustrative project assets; real trailers can be linked by an administrator. No real cinema integration or payment processing is claimed. See [docs/CINEMATKO-UPGRADE.md](docs/CINEMATKO-UPGRADE.md).
