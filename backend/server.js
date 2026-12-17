@@ -7,7 +7,11 @@ async function start() {
   if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is missing in backend/.env");
   await connectDB();
   await User.init();
-  app.listen(3000, () => console.log("API running at http://localhost:3000"));
+ const port = process.env.PORT || 3000;
+
+app.listen(port, "0.0.0.0", () => {
+  console.log(`API running on port ${port}`);
+});
 }
 start().catch(error => {
   console.error("Could not start API:", error.message);
